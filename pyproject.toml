@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docker-mcp-lite"
+version = "0.1.0"
+description = "Small, read-only-by-default MCP server that lets AI assistants inspect your Docker containers"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Umair Aslam" }]
+dependencies = []
+
+[project.scripts]
+docker-mcp-lite = "docker_mcp.__main__:main"
+
+[tool.setuptools]
+packages = ["docker_mcp"]
