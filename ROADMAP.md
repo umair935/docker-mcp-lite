@@ -12,5 +12,5 @@
 
 Possible next steps
 
-- [ ] Compose project view (group containers by `com.docker.compose.project`)
-- [ ] `tcp://` and TLS Docker hosts
+- Compose project view (group containers by `com.docker.compose.project`)
+- `tcp://` and TLS Docker hosts
