@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -W error::ResourceWarning -m unittest -v
+
+  real-docker:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Start a container to inspect
+        run: docker run -d --name mcp-smoke nginx:alpine
+      - name: Smoke test against the real daemon
+        run: python examples/smoke_test.py mcp-smoke
+      - name: Build the image
+        run: docker build -t docker-mcp-lite .
+      - name: Talk to the server inside its own container
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_containers","arguments":{}}}' \
+          | docker run -i --rm -v /var/run/docker.sock:/var/run/docker.sock docker-mcp-lite \
+          | tee out.jsonl
+          grep -q mcp-smoke out.jsonl
+      - name: Clean up
+        if: always()
+        run: docker rm -f mcp-smoke
